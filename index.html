@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; media-src blob: data: 'self'; img-src 'self' data: blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta
+      name="description"
+      content="Inspect and repair documents, replay video_read events and review agent logs in your browser. Files stay on your device."
+    />
+    <title>AI X-Ray · Local inspector</title>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./sl/buttons-compare-toggle-v11/buttons.css" />
+    <link rel="stylesheet" href="./sl/zoom-slider/buttons.css" />
+    <link rel="stylesheet" href="./sl/download/buttons.css" />
+    <link rel="stylesheet" href="./sl/search-input/buttons.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./sl/search-input/buttons.js"></script>
+    <script defer src="./sl/buttons-compare-toggle-v11/buttons.js"></script>
+    <script defer src="./sl/zoom-slider/buttons.js"></script>
+    <script defer src="./sl/download/buttons.js"></script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="./mark.svg" alt="" width="34" />AI X-Ray</div>
+        <nav aria-label="Inspect">
+          <button data-mode="files">Files</button><button data-mode="video">Video</button
+          ><button data-mode="agents">Agents</button>
+        </nav>
+        <div class="row private">
+          <span id="shield">Local only</span
+          ><button
+            class="bare"
+            id="commands"
+            aria-label="Ctrl K · Quick actions"
+            aria-keyshortcuts="Control+k Meta+k"
+            title="Quick actions (Ctrl K)"
+          ></button
+          ><button class="bare" id="clear" aria-label="Clear session" title="Clear session"></button
+          ><button class="bare" id="help" aria-label="About AI X-Ray"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1></h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="actionBar">
+          <button id="card" title="Export anonymous PNG" aria-label="Export card as anonymous PNG">
+            <span>Export card</span>
+          </button>
+          <div class="row actions" id="actions"></div>
+        </div>
+      </div>
+      <div role="alert" id="error" hidden></div>
+      <section id="files">
+        <div id="fileMetrics"></div>
+        <div id="rechecked" hidden></div>
+        <div class="layout">
+          <article class="card viewer">
+            <div class="tools row">
+              <div class="row file" id="filename"></div>
+              <div class="row viewTools">
+                <div id="twinHost"></div>
+                <button
+                  id="find"
+                  class="bare"
+                  title="Find in document"
+                  aria-label="Find in document"
+                ></button>
+                <div class="sl-slider slider-zoom" data-slider="zoom" data-format="percent"   style="--low:0%;--high:33.33333333333333%;--position:33.33333333333333%;--fraction:0.33333333333333326;--zoom:1;--preview-value:100px"><div class="slider-header"><label for="next-zoom">Zoom</label><output for="next-zoom" data-output>100%</output></div><div class="zoom-preview" aria-hidden="true"><span class="zoom-frame"></span></div><div class="slider-track"><span class="slider-rail" aria-hidden="true"><span class="slider-fill"></span></span><input class="slider-input" id="next-zoom" name="zoom" type="range" min="50" max="200" step="5" value="100" ></div><div class="slider-ends"><span>50%</span><span>200%</span></div></div>
+  <section class="sl-component" data-kind="buttons-compare-toggle" data-state="stacked" data-active="false" aria-label="Compare items">
+    <div class="sample-window" data-preview aria-hidden="true"><div class="compare-scene"><svg class="compare-connector" viewBox="0 0 120 56" focusable="false"><path pathLength="1" d="M45 28H75"/><circle cx="45" cy="28" r="1.8"/><circle cx="75" cy="28" r="1.8"/></svg><span class="compare-card card-a"><i></i><b></b></span><span class="compare-card card-b"><i></i><b></b></span></div></div>
+    <button class="motion-button" type="button" data-action aria-label="Separate items for comparison" title="Separate items for comparison" aria-pressed="false">
+      <span class="button-surface" aria-hidden="true"><span class="button-icon"><svg viewBox="0 0 24 24" focusable="false"><rect class="compare-a" x="5" y="5" width="9" height="14" rx="2"/><rect class="compare-b" x="10" y="5" width="9" height="14" rx="2"/><path class="compare-link" pathLength="1" d="M9 12h6"/></svg></span><span class="button-label" data-label>Compare</span></span>
+    </button>
+    <p class="component-status" data-status role="status" aria-live="polite" aria-atomic="true">Two items are stacked.</p>
+  </section>
+<button
+                  id="expand"
+                  class="bare"
+                  aria-label="Expand viewer"
+                ></button>
+              </div>
+            </div>
+            <div
+              id="stage"
+              tabindex="0"
+              aria-label="Comparison. Use left and right arrows to change pages."
+            ></div>
+            <div class="pager row" id="pager"></div>
+          </article>
+          <aside class="card" id="inspector">
+            <div class="profile">
+              <div class="row">
+                <label for="profile">Processing profile</label
+                ><button id="compareProfiles" class="link">Compare</button>
+              </div>
+              <select id="profile">
+                <option value="claude">Claude · Chat upload</option>
+                <option value="openai">OpenAI · Responses API</option>
+                <option value="local">Local inspection only</option>
+              </select>
+            </div>
+            <div id="verdict"></div>
+          </aside>
+        </div>
+        <div id="foot"></div>
+      </section>
+      <section id="video" hidden></section>
+      <section id="agents" hidden></section>
+      <footer>
+        AI X-Ray <span>1.2</span><span>Processed in this tab</span
+        ><a href="./NOTICES.txt" target="_blank" rel="noreferrer">Licenses</a>
+      </footer>
+    </main>
+    <dialog id="launcher" aria-label="Quick actions">
+      <div class="row">
+        <h2>Quick actions</h2>
+        <button class="bare" id="exitCommands" aria-label="Close quick actions"></button>
+      </div>
+      
+  <div class="sl-field sl-field--search" id="search-field" data-search-open="false">
+            <div class="sl-field__control">
+              <svg class="sl-field__leading" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input class="sl-field__input" id="demo-search" type="search" placeholder=" " autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="search-options" aria-expanded="false" aria-describedby="search-help">
+              <label class="sl-field__label" for="demo-search">Find a component</label>
+              <button class="sl-field__action sl-field__clear" type="button" aria-label="Clear search" aria-controls="demo-search" hidden><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+            </div>
+            <div class="sl-field__popup" aria-hidden="true" inert><ul class="sl-field__options" id="search-options" role="listbox" aria-label="Component suggestions"></ul><p class="sl-field__empty" hidden>No matches. Try another word.</p></div>
+            <p class="sl-field__helper" id="search-help" role="status" aria-live="polite">Search the local component list.</p>
+          </div>
+  <p class="example-note">Filters the local component list. No request is made.</p>
+
+      <div id="cmdItems"></div>
+    </dialog>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <button class="bare" id="close" aria-label="Close dialog"></button>
+      </div>
+      <div id="body"></div>
+      <div id="download">
+  <button class="sl-download" id="download-button" type="button" aria-label="Download file" data-download-state="idle" disabled>
+          <span class="sl-download__surface" aria-hidden="true">
+            <span class="sl-download__wash"></span>
+            <span class="sl-download__icon">
+              <svg viewBox="0 0 24 24" fill="none" focusable="false">
+                <path class="sl-download__arrow" d="M12 3.5v10m-3.5-3.5 3.5 3.5 3.5-3.5"/>
+                <g class="sl-download__tray">
+                  <path class="sl-download__tray-left" d="M4.5 20.5H9"/>
+                  <path class="sl-download__tray-right" d="M9 20.5H19.5"/>
+                  <path class="sl-download__rim-left" d="M4.5 16.5v4"/>
+                  <path class="sl-download__rim-right" d="M19.5 20.5v-4"/>
+                </g>
+              </svg>
+            </span>
+            <span class="sl-download__label">Download</span>
+          </span>
+        </button>
+  <p class="download-feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+</div>
+    </dialog>
+    <div id="busy" hidden role="status">
+      <i class="spinner" aria-hidden="true"></i><span id="busyLabel">Reading locally…</span>
+      <button id="cancel">Cancel</button>
+    </div>
+    <div id="live" class="sr" role="status"></div>
+  </body>
+</html>

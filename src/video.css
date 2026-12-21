@@ -276,3 +276,46 @@
     flex: 1;
   }
 }
+#timelineSelection:not(:empty),
+.gapDetail {
+  color: #82350a;
+  background: #fff2e4;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.gapDetail p {
+  font-weight: 450;
+  margin: 12px 0;
+}
+.frameChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 7px;
+  max-height: 55vh;
+  overflow: auto;
+  padding: 5px;
+}
+.frameChoices button,
+#video #browseFrames,
+#video #traceChoices button {
+  min-height: 44px;
+  white-space: normal;
+}
+#video .track .tick.coincident {
+  background: #6936bc;
+  opacity: 1;
+  box-shadow: -3px 0 0 #c6afff;
+}
+#video .track > div {
+  height: 30px;
+}
+#video .track button {
+  height: 24px;
+}
+@media (max-width: 710px) {
+  #video .videoFilters #browseFrames {
+    flex: 1 1 100%;
+  }
+}

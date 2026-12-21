@@ -48,7 +48,11 @@ export function stats(doc, forecast, verified) {
       icon: verified ? 'ClipboardCheck' : 'Layers',
       label: verified ? 'Rechecked' : isTable ? 'CSV parts' : 'PDF parts',
       value: amount(parts),
-      hint: verified ? 'Local checks' : 'Create fix pack',
+      hint: verified
+        ? 'Local checks'
+        : ext === 'pdf' && count <= 100
+          ? 'Optional export'
+          : 'Create fix pack',
       tone: 'mint',
       action: 'pack',
     },
@@ -135,10 +139,12 @@ export function find({ doc, jump, engine }) {
     list = $('#hits'),
     count = $('#hitCount')
   let ticket = 0,
-    timer
+    timer,
+    submit = false
   input.focus()
   input.oninput = () => {
     clearTimeout(timer)
+    submit = false
     const q = input.value.trim(),
       id = ++ticket
     list.replaceChildren()
@@ -166,13 +172,18 @@ export function find({ doc, jump, engine }) {
               jump(i, row || 1, null)
             }),
         )
+        if (submit) list.firstElementChild?.click()
       } catch (e) {
         if (id === ticket) count.textContent = e.message
       }
     }, 140)
   }
   input.onkeydown = (e) => {
-    if (e.key === 'Enter') list.firstElementChild?.click()
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault()
+      submit = true
+      list.firstElementChild?.click()
+    }
     if (e.key === 'ArrowDown') list.firstElementChild?.focus()
   }
   $('#modal').addEventListener(
@@ -196,11 +207,12 @@ export function showVerification(pack, done) {
     const scope = preview
       ? 'Page count and rendered image presence only. Text and chart fidelity need visual review.'
       : plan.kind === 'rows'
-        ? 'Values checked after CSV protection. Context rows counted once. Review any graphics separately.'
+        ? 'Values checked after CSV protection. Context rows counted once.'
         : 'Extracted text and visual object types checked in page order. Pixels were not compared.'
     initial.innerHTML = `<div class="proof ${result.complete ? '' : 'failed'}"><strong>${icon(result.complete ? 'CircleCheck' : 'TriangleAlert')}${result.complete ? 'Rechecked locally' : 'Review incomplete'}</strong>
  <p>${result.complete ? amount(result.total) + ' ' + (result.total === 1 ? plan.kind.replace(/s$/, '') : plan.kind) + ' verified · ' + result.parts + ' part' + (result.parts === 1 ? '' : 's') : 'Some parts did not match. See the list below.'}</p>
  <p>Source flags · ${result.sourceRisks} &nbsp; Part flags · ${result.flags}</p>
+ ${plan.separateGraphics ? '<p class="csvCaution">CSV checks cover values only. Review graphics separately in the source workbook.</p>' : ''}
  <small>${scope} Provider delivery remains unverified.</small><button class="link" id="saveChecks">${icon('Download', 14)} Save check results</button></div>`
     initial.querySelector('#saveChecks').onclick = () => {
       const entries = result.checks.map(({ ok, risks, length }, i) => {
@@ -208,7 +220,15 @@ export function showVerification(pack, done) {
         return { unit: index + 1, first, last, repeatedContextRow, ok, risks, length }
       })
       const { checks, ...totals } = result
-      const { blob, filename } = report({ ...totals, scope, entries }, 'local-checks')
+      const { blob, filename } = report(
+        {
+          ...totals,
+          scope:
+            scope + (plan.separateGraphics ? ' Review graphics separately in the source workbook.' : ''),
+          entries,
+        },
+        'local-checks',
+      )
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = filename

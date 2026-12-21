@@ -61,6 +61,14 @@ function locationTools() {
   return { doc, engine, forecast, page, jump }
 }
 export function init() {
+  const narrow = matchMedia('(max-width:930px)')
+  const controls = $('.profile')
+  function placeProfile() {
+    if (narrow.matches) $('.layout').prepend(controls)
+    else $('#inspector').prepend(controls)
+  }
+  narrow.addEventListener('change', placeProfile)
+  placeProfile()
   $('#find').innerHTML = icon('Search', 18)
   $('#find').onclick = () => doc && find(locationTools())
   $('#compareProfiles').onclick = () => doc && compare(doc, profile(), setProfile)
@@ -80,7 +88,7 @@ export function init() {
   })
   $('#profile').onchange = () => {
     if (doc) {
-      selected = null
+      if (!sheet()) selected = null
       if (lastPack && source === lastPack.original && profile() !== lastPack.plan.profile)
         lastPack = null
       refresh()
@@ -89,14 +97,18 @@ export function init() {
   $('#expand').innerHTML = icon('Maximize2')
   $('#expand').onclick = () => {
     expanded = !expanded
+    $('#expand').setAttribute('aria-pressed', String(expanded))
     $('.layout').classList.toggle('expanded', expanded)
     $('#expand').innerHTML = icon(expanded ? 'Minimize2' : 'Maximize2')
     $('#expand').setAttribute('aria-label', expanded ? 'Restore viewer' : 'Expand viewer')
+    if (narrow.matches) $('.viewer').scrollIntoView({ block: 'start' })
   }
   $('#stage').onkeydown = (e) => {
     if (e.target !== $('#stage')) return
-    if (e.key === 'ArrowRight') move(1)
-    if (e.key === 'ArrowLeft') move(-1)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      move(e.key === 'ArrowRight' ? 1 : -1)
+    }
   }
   document.addEventListener('keydown', (e) => {
     if (expanded && e.key === 'Escape' && !$('dialog[open]')) $('#expand').click()
@@ -117,11 +129,14 @@ export function enter() {
   if (!doc) loadSample(examples[0])
 }
 async function loadSample(name, position) {
+  if (!doc) $('#firstLoad strong').textContent = 'Opening the sample document…'
   const request = ++openVersion
   try {
     const file = await sample(name)
     if (request === openVersion && !$('#files').hidden) await open(file, true, false, position)
   } catch (e) {
+    if (request !== openVersion || $('#files').hidden) return
+    if (!doc) $('#firstLoad strong').textContent = 'Choose a file or retry from Samples.'
     error(e)
   }
 }
@@ -155,6 +170,8 @@ export async function open(file, isSample = false, keep = false, position = {}) 
       (forecast.risks.length === 1 ? ' potential loss.' : ' potential losses.')
   })
   if (engine !== next) next.close()
+  if (!doc && !$('#files').hidden)
+    $('#firstLoad strong').textContent = 'Choose a file or retry from Samples.'
 }
 function move(d) {
   if (!doc) return
@@ -162,6 +179,8 @@ function move(d) {
     const row = start + 40 * d
     if (d < 0 && start > 1) return go(page, Math.max(1, row))
     if (row > 0 && row <= target(page).rows) return go(page, row)
+    if (d < 0 && page > 0)
+      return go(page - 1, 1 + 40 * Math.floor(Math.max(0, target(page - 1).rows - 1) / 40))
   }
   if (page + d >= 0 && page + d < doc.units.length) go(page + d)
 }
@@ -182,6 +201,8 @@ async function go(i, row = 1, focus = null) {
   }
 }
 function refresh() {
+  $('#firstLoad').hidden = true
+  $('.layout').hidden = false
   forecast = predict(profile(), doc)
   const { units, ext } = doc
   const type = ext === 'pdf' ? 'pages' : ext === 'pptx' ? 'slides' : sheet() ? 'sheets' : 'sections'
@@ -210,6 +231,7 @@ function refresh() {
   $('#twinHost').hidden = !twin
   if (twin) {
     const first = units.length === 100
+    const focused = $('#twinHost').contains(document.activeElement)
     $('#twinHost').innerHTML =
       '<span>Pages</span>' +
       [100, 101]
@@ -224,6 +246,7 @@ function refresh() {
             '</button>',
         )
         .join('')
+    if (focused) $('#currentTwin').focus({ preventScroll: true })
     $('#twin').onclick = () => loadSample(examples[first ? 0 : 1], { page })
   }
   const state = $('#rechecked')
@@ -299,10 +322,18 @@ function display() {
   const original = view.rows
     ? graphic + table(view.rows, false)
     : `<img src="${image}" alt="Source ${esc(unit.label)}">${loss && !blocked ? overlay(unit.regions, false) : ''}`
+  const omitted =
+    view.picture && !local
+      ? '<div class="graphicNotice">' +
+        icon('ImageOff', 22) +
+        '<strong>Graphic excluded</strong><small>' +
+        esc(view.location) +
+        '</small></div>'
+      : ''
   const right = blocked
     ? '<div class="blank">Unsupported upload</div>'
     : view.rows
-      ? table(view.rows, true)
+      ? omitted + table(view.rows, true)
       : local || (loss && doc.ext !== 'pdf')
         ? `<pre>${esc(view.text || 'No extracted text')}</pre>`
         : `<img src="${loss ? base : image}" alt="Illustrative representation">${loss ? overlay(unit.regions, true) : ''}`
@@ -348,6 +379,23 @@ function display() {
         )
       }),
   )
+  const tables = $$('#stage .tablewrap')
+  if (tables.length === 2) {
+    tables.forEach((table, i) => {
+      table.onscroll = () => {
+        const other = tables[1 - i]
+        if (other.scrollLeft !== table.scrollLeft) other.scrollLeft = table.scrollLeft
+      }
+    })
+    const notice = $('.graphicNotice'),
+      figure = $('#stage figure')
+    if (notice && figure) {
+      const size = () => (notice.style.height = figure.offsetHeight + 'px')
+      const pic = figure.querySelector('img')
+      pic.onload = size
+      size()
+    }
+  }
   const panes = $$('.pane')
   panes.forEach(
     (p, i) =>
@@ -374,6 +422,7 @@ function pager() {
     const bad = doc.units.slice(a, b).some((_, j) => warnings.has(a + j))
     return `<i class="${bad ? 'bad ' : ''}${page >= a && page < b ? 'at' : ''}"></i>`
   }).join('')
+  const focused = $('#pager').contains(document.activeElement) ? document.activeElement.id : null
   $('#pager').innerHTML =
     `<div class="row jump"><button class="bare" id="prev" ${prev ? '' : 'disabled'} aria-label="Previous">${icon('ChevronLeft')}</button>${isSheet ? `<select id="sheet" aria-label="Sheet">${doc.units.map((u, i) => `<option value="${i}" ${i === page ? 'selected' : ''}>${esc(u.label)}</option>`).join('')}</select>Row` : doc.ext === 'pptx' ? 'Slide' : doc.ext === 'docx' ? 'Section' : 'Page'}<input type="number" id="jump" aria-label="Jump to position" min="1" max="${isSheet ? unit.rows : n}" value="${isSheet ? start : page + 1}"> / ${isSheet ? unit.rows : n}<button class="bare" id="next" ${next ? '' : 'disabled'} aria-label="Next">${icon('ChevronRight')}</button></div>${!isSheet && n > 1 ? `<label class="rail">${rail}<input type="range" id="rail" aria-label="Page map" min="1" max="${n}" value="${page + 1}"></label>` : ''}${!isSheet ? button('text', 'Text', 'ScanText', 'bare') : ''}`
   $('#prev').onclick = () => move(-1)
@@ -386,15 +435,23 @@ function pager() {
         '<pre>' + esc(view.text || 'No searchable text found. OCR is not applied.') + '</pre>',
       )
   const jump = (e) => {
-    const x = Math.trunc(+e.target.value)
+    const x = +e.target.value
+    if (!Number.isInteger(x)) {
+      e.target.value = isSheet ? start : page + 1
+      return
+    }
     if (x >= 1 && x <= (isSheet ? unit.rows : n)) go(isSheet ? page : x - 1, isSheet ? x : 1)
     else e.target.value = isSheet ? start : page + 1
   }
   $('#jump').onchange = jump
   $('#jump').onkeydown = (e) => {
-    if (e.key === 'Enter') jump(e)
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      jump(e)
+    }
   }
   if ($('#rail')) $('#rail').onchange = jump
+  if (focused) ($('#pager #' + focused + ':enabled') || $('#jump')).focus({ preventScroll: true })
 }
 function inspector() {
   const { risks, reason, source: provider, checked } = forecast
@@ -404,10 +461,17 @@ function inspector() {
   const items = local
     ? doc.units.flatMap((u, i) => u.regions.map((r, j) => ({ i, j, title: r.kind })))
     : risks
+  const current = items.findIndex(
+    ({ i, j, row }) =>
+      i === page &&
+      (row ? start >= row && selected == null : selected != null ? selected === j : !sheet()),
+  )
   const note = sheet()
     ? 'Split into CSV files with row maps and original values.'
     : doc.ext === 'pdf'
-      ? 'Split at 100 pages and include the selected page as a PNG.'
+      ? doc.units.length <= 100
+        ? 'Optional export · Save the PDF and a PNG of this page.'
+        : 'Split at 100 pages and include the selected page as a PNG.'
       : 'Export page previews, text and available graphics.'
   $('#verdict').innerHTML = `<div class="assessment">
  <div class="eyebrow">${local ? 'Local result' : 'Documented forecast'}</div>
@@ -421,7 +485,7 @@ function inspector() {
          .slice(0, 300)
          .map(
            ({ i, j, title, row }, k) =>
-             `<button data-issue="${k}" class="issue ${i === page ? 'here' : ''}">${icon(row ? 'FileSpreadsheet' : count ? 'ImageOff' : 'Eye', 18)}<span>${esc(title)}<small>${esc(target(i).label)} ${esc(target(i).regions[j]?.where)}</small></span>${icon('ChevronRight')}</button>`,
+             `<button data-issue="${k}" aria-current="${k === current}" class="issue ${k === current ? 'here' : ''}">${icon(row ? 'FileSpreadsheet' : count ? 'ImageOff' : 'Eye', 18)}<span>${esc(title)}<small>${esc(target(i).label)} ${esc(target(i).regions[j]?.where)}</small></span>${icon('ChevronRight')}</button>`,
          )
          .join('')
      : '<p>' +
@@ -432,7 +496,12 @@ function inspector() {
        (unit.rows != null ? ' · ' + unit.rows + (unit.rows === 1 ? ' row' : ' rows') : '') +
        '</p>'
  }${items.length > 300 ? '<small>First 300 shown. Full list in report.</small>' : ''}</div></div>
- <div class="fix"><p>${note}</p>${button('fix', 'Create fix pack', 'Wrench', 'primary')}</div>`
+ <div class="fix"><p>${note}</p>${button('fix', doc.ext === 'pdf' && doc.units.length <= 100 ? 'Export pack' : 'Create fix pack', 'Wrench', 'primary')}</div>`
+  const active = $('.issue.here')
+  if (active) {
+    const list = $('.issues')
+    if (active.offsetTop + active.offsetHeight > list.clientHeight) list.scrollTop = active.offsetTop - 4
+  }
   $$('.issue').forEach(
     (el) =>
       (el.onclick = async () => {

@@ -3,6 +3,7 @@ import { gaps } from './logs.js'
 import { metrics } from './metrics.js'
 
 let trace, clip, logName, clipName, review, sourceSeconds, target
+let gapLabel = ''
 let active = 0,
   selected = 0,
   demo = false,
@@ -108,9 +109,25 @@ function movie(file, isDemo = false) {
   clipName = file.name
   render()
 }
-export function drop(f) {
-  if (/\.(jsonl?|ndjson)$/i.test(f.name)) load(f)
-  else movie(f)
+export function drop(files) {
+  const logs = files.filter((f) => /\.(jsonl?|ndjson)$/i.test(f.name))
+  const clips = files.filter((f) => !logs.includes(f))
+  if (logs.length > 1 || clips.length > 1)
+    return error(Error('Drop one video and one matching JSON or JSONL log.'))
+  if (
+    clips.length &&
+    !clips[0].type.startsWith('video/') &&
+    !/\.(mp4|mov|webm|m4v|ogv)$/i.test(clips[0].name)
+  )
+    return error(Error('Expected a video or JSON or JSONL file.'))
+  if (logs.length && clips.length) {
+    if (!clips[0].size || clips[0].size > 2 ** 30)
+      return error(Error('Choose a non-empty video up to 1 GiB.'))
+    return load(logs[0], false, clips[0])
+  }
+  if (logs.length) return load(logs[0])
+  error(null)
+  movie(clips[0])
 }
 async function load(file, isDemo = false, video) {
   const epoch = ++sampleEpoch
@@ -124,7 +141,7 @@ async function load(file, isDemo = false, video) {
       logName = file.name
       demo = isDemo
       active = 0
-      if (video) movie(video, true)
+      if (video) movie(video, isDemo)
       else render()
       for (const c of result.calls) {
         if (result !== trace) return
@@ -149,6 +166,7 @@ async function load(file, isDemo = false, video) {
   })
 }
 function render() {
+  gapLabel = ''
   review = null
   selected = 0
   target = trace ? initialTime(trace.calls[active]) : 0
@@ -166,7 +184,7 @@ function render() {
         return error(Error('Unknown video duration.'))
       sourceSeconds = player.duration
       tracks()
-      seek(target)
+      seek(target, gapLabel)
     }
     player.onerror = () => {
       if (player !== $('#player')) return
@@ -178,7 +196,7 @@ function render() {
       if (player !== $('#player') || !sourceSeconds) return
       if ($('#playhead')) $('#playhead').style.left = (player.currentTime / sourceSeconds) * 100 + '%'
       const stamp = $('#sourceStamp')
-      const frame = trace?.calls[active].frames[selected]
+      const frame = !gapLabel && trace?.calls[active].frames[selected]
       const delta = frame ? player.currentTime - frame.t : null
       stamp.textContent =
         'Source ' +
@@ -204,7 +222,23 @@ function seek(t, message = '') {
     $('#playhead').style.left =
       Math.min(100, (t / (sourceSeconds || coverage().duration || 1)) * 100) + '%'
 }
+function showSource() {
+  const target = $('#player') || $('#received')
+  const rect = target.getBoundingClientRect()
+  if (rect.top < 0 || rect.bottom > innerHeight) target.scrollIntoView({ block: 'center' })
+}
+function chooseGap(span, prefix) {
+  gapLabel = prefix + ' · ' + interval(span)
+  $$('.calls button').forEach((el) => el.setAttribute('aria-pressed', 'false'))
+  $$('#tracks .on').forEach((el) => el.classList.remove('on'))
+  $('#timelineSelection').textContent = gapLabel
+  details()
+  seek(span[0], gapLabel)
+  showSource()
+}
 function select(i, j) {
+  gapLabel = ''
+  $('#timelineSelection').textContent = ''
   active = i
   selected = j ?? 0
   const c = trace.calls[i]
@@ -222,14 +256,26 @@ function details() {
     $('#received').innerHTML = '<p>Open a client JSON or JSONL trace to see returned frames.</p>'
     return
   }
+  if (gapLabel) {
+    $('#received').innerHTML =
+      '<div class="gapDetail"><strong>' +
+      esc(gapLabel) +
+      '</strong><p>' +
+      (gapLabel.startsWith('Unrequested')
+        ? 'No read request covers this interval.'
+        : 'No audio duration was measured here. This does not imply silence.') +
+      '</p><button id="backTimeline">Back to timeline</button></div>'
+    $('#backTimeline').onclick = () => $('#timelineSelection').focus()
+    return
+  }
   const c = trace.calls[active],
     r = c.request
   const label = c.output
-    ? `Returned #${c.output.line} · ${c.frames.length} ${c.frames.length === 1 ? 'frame' : 'frames'}`
+    ? `Result record #${c.output.line} · ${c.frames.length} ${c.frames.length === 1 ? 'frame' : 'frames'}`
     : 'No output recorded'
   $('#received').innerHTML =
-    `<div class="cap row">${icon('Layers')} Client output · ${esc(c.id)} ${c.repeat ? '<span class="tag overlap">Overlap</span>' : ''}</div>
- <div class="meta">${r ? 'Requested #' + r.line + ' · ' + interval([r.start, r.end]) + ' · ' + esc(r.modalities.join(' + ')) + (r.fps ? ' · ' + esc(r.fps) + ' fps' : '') : 'Request unknown'}</div>
+    `<div class="cap row">${icon('Layers')} Call ${active + 1} · ${esc(c.id)} ${c.repeat ? '<span class="tag overlap">Overlap</span>' : ''}</div>
+ <div class="meta">${r ? 'Request record #' + r.line + ' · ' + interval([r.start, r.end]) + ' · ' + esc(r.modalities.join(' + ')) + (r.fps ? ' · ' + esc(r.fps) + ' fps' : '') : 'Request unknown'}</div>
  <div class="row frameHeader"><h2 class="returned">${label}</h2>${c.frames.length ? `<div class="row"><button id="prevFrame" aria-label="Previous frame">${icon('ChevronLeft')}</button><span id="frameIndex"></span><button id="nextFrame" aria-label="Next frame">${icon('ChevronRight')}</button></div>` : ''}</div>
  ${c.frames.length ? '<div id="framePreview"></div>' : ''}
  <div class="frames" aria-label="Logged frames">${c.frames.map((f, j) => `<button data-frame="${j}" aria-label="Frame ${j + 1} at ${time(f.t)}">${f.url ? '<img loading="lazy" src="' + esc(f.url) + '" alt="Returned frame">' : 'Unavailable'}${time(f.t)}</button>`).join('')}</div>
@@ -360,7 +406,7 @@ function showReview() {
   const add = (text, action) => items.push({ text, action })
   const showGap = (span, prefix) => {
     const label = prefix + ' · ' + interval(span) + ' · ' + time(span[1] - span[0])
-    add(label, () => seek(span[0], label))
+    add(label, () => chooseGap(span, prefix))
   }
   if (review === 'gaps') unrequested.forEach((span) => showGap(span, 'Unrequested'))
   if (review === 'audio') noMeasuredAudio.forEach((span) => showGap(span, 'No measured audio'))
@@ -412,7 +458,7 @@ function showReview() {
       (el.onclick = () => {
         items[i].action()
         $$('#traceChoices button').forEach((b) => b.setAttribute('aria-pressed', String(el === b)))
-        $('.players').scrollIntoView({ block: 'nearest' })
+        if (!gapLabel) showSource()
       }),
   )
 }
@@ -431,7 +477,7 @@ function tracks() {
     if (!duration || a > duration) return ''
     const left = (a / duration) * 100
     const width = Math.max(0, (Math.min(duration - a, b - a) / duration) * 100)
-    return `<button tabindex="-1" data-call="${i}" ${j != null ? 'data-tick="' + j + '"' : ''} class="${cls} ${i === active ? 'on' : ''}" style="left:${left}%;width:${width}%" title="${esc(desc)}" aria-label="${esc(desc)}"></button>`
+    return `<button tabindex="-1" data-call="${i}" ${j != null ? 'data-tick="' + j + '"' : ''} class="${cls} ${!gapLabel && i === active ? 'on' : ''}" style="left:${left}%;width:${width}%" title="${esc(desc)}" aria-label="${esc(desc)}"></button>`
   }
   const bars = calls
     .map((c, i) =>
@@ -454,9 +500,63 @@ function tracks() {
         )
         .join('')
     : ''
-  const frames = calls
-    .map((c, i) => c.frames.map((f, j) => mark(i, f.t, f.t, 'tick', 'Output ' + time(f.t), j)).join(''))
-    .join('')
+  const frameGroups = new Map()
+  calls.forEach((c, i) =>
+    c.frames.forEach((f, j) => {
+      if (!frameGroups.has(f.t)) frameGroups.set(f.t, [])
+      frameGroups.get(f.t).push({ i, j, t: f.t })
+    }),
+  )
+  const frames = Array.from(frameGroups, ([t, group]) => {
+    const { i, j } = group[0]
+    return mark(
+      i,
+      t,
+      t,
+      group.length > 1 ? 'tick coincident' : 'tick',
+      time(t) +
+        ' · ' +
+        (group.length > 1
+          ? group.length + ' frames · choose call'
+          : 'Call ' + (i + 1) + ' · frame ' + (j + 1)),
+      j,
+    )
+  }).join('')
+  function framePicker(group) {
+    modal(
+      group ? 'Frames at ' + time(group[0].t) : 'Browse frames',
+      '<p>Choose the call and frame to compare with the source.</p><div class="frameChoices">' +
+        (
+          group ||
+          Array.from(frameGroups.values())
+            .flat()
+            .sort((a, b) => a.t - b.t)
+        )
+          .map(
+            ({ i, j, t }) =>
+              '<button data-source-call="' +
+              i +
+              '" data-source-frame="' +
+              j +
+              '">' +
+              time(t) +
+              ' · Call ' +
+              (i + 1) +
+              ' · Frame ' +
+              (j + 1) +
+              '</button>',
+          )
+          .join('') +
+        '</div>',
+    )
+    $('.frameChoices').onclick = (e) => {
+      const choice = e.target.closest('button')
+      if (!choice) return
+      $('#modal').close()
+      select(+choice.dataset.sourceCall, +choice.dataset.sourceFrame)
+      showSource()
+    }
+  }
   const audio = calls
     .map((c, i) =>
       c.audio?.end ? mark(i, c.audio.start, c.audio.end, 'sound', 'Audio ' + (i + 1)) : '',
@@ -464,24 +564,31 @@ function tracks() {
     .join('')
   const current = $('#player')?.currentTime ?? target
   box.innerHTML = `<div class="row videoFilters"><strong>Trace timeline</strong>
+ ${frameGroups.size ? '<button id="browseFrames">Browse frames</button>' : ''}
  <button id="repeatsCalls" ${s.overlaps ? '' : 'disabled'}>Overlaps · ${s.overlaps}</button>
  <button id="missingCalls" ${s.missingResults ? '' : 'disabled'}>Missing outputs · ${s.missingResults}</button></div>
- <div class="row calls">${calls.map((c, i) => `<button data-call="${i}" aria-pressed="${i === active}" class="${c.repeat ? 'overlap' : ''} ${!c.output ? 'noResult' : ''}">${i + 1} · ${c.request ? interval([c.request.start, c.request.end]) : 'Output only'}${c.repeat ? ' ↻' : ''}</button>`).join('')}</div>
+ <div id="timelineSelection" role="status" tabindex="-1">${esc(gapLabel)}</div><div class="row calls">${calls.map((c, i) => `<button data-call="${i}" aria-pressed="${!gapLabel && i === active}" class="${c.repeat ? 'overlap' : ''} ${!c.output ? 'noResult' : ''}">${i + 1} · ${c.request ? interval([c.request.start, c.request.end]) : 'Output only'}${c.repeat ? ' ↻' : ''}</button>`).join('')}</div>
  <div class="plot">${strip('Requests', bars + gapMarkers)}${strip('Frames', frames)}${strip('Audio', audio)}<div class="cursor"><i id="playhead" style="left:${Math.min(100, (current / (duration || 1)) * 100)}%"></i></div></div>
  <div class="row traceFoot"><span>Unrequested · ${unrequested.map(interval).join(', ') || 'none'}</span><span>${counted(trace.ignored.length, 'other record')} · ${time(duration)} ${extent === 'clip' ? 'source' : 'log extent'}</span></div>`
+  if ($('#browseFrames')) $('#browseFrames').onclick = () => framePicker()
   $$('#tracks [data-gap]').forEach(
     (el) =>
       (el.onclick = () => {
         const span = unrequested[+el.dataset.gap]
-        seek(span[0], 'Unrequested · ' + interval(span))
+        chooseGap(span, 'Unrequested')
       }),
   )
   $$('#tracks [data-call]').forEach(
     (el) =>
       (el.onclick = () => {
         const i = +el.dataset.call
+        if (el.dataset.tick != null) {
+          const group = frameGroups.get(calls[i].frames[+el.dataset.tick].t)
+          if (group.length > 1) return framePicker(group)
+        }
         select(i, el.dataset.tick == null ? undefined : +el.dataset.tick)
         if (el.classList.contains('sound')) seek(calls[i].audio.start)
+        showSource()
       }),
   )
   for (const key of ['repeats', 'missing'])

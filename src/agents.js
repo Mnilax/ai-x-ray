@@ -104,7 +104,7 @@ function renderAudit(filename, demo, { summary: s, events, unknown }) {
     `<article class="card audit-panel">
  <div class="tools row">${icon('Braces', 20)}<strong title="${esc(filename)}">${esc(filename)}</strong>${demo ? '<span class="tag">Synthetic sample</span>' : ''}${button('summary', 'Anonymous report', 'Download', 'bare')}</div>
  <div class="agent-controls">
- <label class="agent-search">${icon('FileSearch', 18)}<input id="agent-search" aria-label="Search calls and output excerpts" type="search" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Search calls, output or #record"></label>
+ <label class="agent-search">${icon('FileSearch', 18)}<input id="agent-search" aria-label="Search calls and output excerpts" type="search" autocomplete="off" spellcheck="false" maxlength="160" placeholder="Search text or #record"></label>
  <select id="agent-source" aria-label="Agent"><option value="">All agents</option><option>Codex</option><option>Claude Code</option></select>
  <select id="agent-state" aria-label="Outcome"><option value="">All outcomes</option><option>Succeeded</option><option>Failed</option><option value="Unconfirmed">Missing result</option><option>Result only</option></select>
  <label class="repeat-filter"><input type="checkbox" id="agent-repeat">Repeats only</label>
@@ -162,7 +162,8 @@ function bindTimeline(events) {
   let kind = '',
     matches = [],
     cursor = -1,
-    offset = -1
+    offset = -1,
+    previousResults = null
   function reset(action = 'all', target) {
     kind = ''
     search.value = ''
@@ -172,6 +173,7 @@ function bindTimeline(events) {
     filter(target)
   }
   function filter(target) {
+    previousResults = null
     const q = search.value.trim().toLowerCase()
     const record = /^#\d+$/.test(q) ? Number(q.slice(1)) : null
     matches = []
@@ -254,11 +256,23 @@ function bindTimeline(events) {
       scroll = rows.getBoundingClientRect()
     if (row.top < scroll.top) rows.scrollTop += row.top - scroll.top - 4
     else if (row.bottom > scroll.bottom) rows.scrollTop += row.bottom - scroll.bottom + 4
-    showRecord(events, i)
+    showRecord(events, i, !!previousResults)
   }
   function follow(i) {
     if (matches.includes(i)) select(matches.indexOf(i))
-    else reset('all', i)
+    else {
+      const snapshot = {
+        kind,
+        query: search.value,
+        agent: source.value,
+        state: state.value,
+        repeats: repeats.checked,
+        index: matches[cursor],
+      }
+      reset('all', i)
+      previousResults = snapshot
+      showRecord(events, i, true)
+    }
     $('#record').focus({ preventScroll: true })
   }
   filters.forEach(
@@ -272,7 +286,11 @@ function bindTimeline(events) {
     (b) =>
       (b.onclick = () => {
         reset(b.dataset.metric)
-        $('.agent-controls').scrollIntoView({ block: 'nearest' })
+        if (matchMedia('(max-width:710px)').matches) {
+          const first = rows.querySelector('[aria-current]') || rows
+          first.scrollIntoView({ block: 'center' })
+          first.focus({ preventScroll: true })
+        } else $('.agent-controls').scrollIntoView({ block: 'nearest' })
       }),
   )
   $('#all').onclick = () => reset()
@@ -302,6 +320,19 @@ function bindTimeline(events) {
     }
   }
   $('#record').onclick = (e) => {
+    if (e.target.closest('#returnResults') && previousResults) {
+      const prior = previousResults
+      kind = prior.kind
+      search.value = prior.query
+      source.value = prior.agent
+      state.value = prior.state
+      repeats.checked = prior.repeats
+      filter(prior.index)
+      const current = rows.querySelector('[aria-current]')
+      current?.focus()
+      current?.scrollIntoView({ block: 'center' })
+      return
+    }
     const link = e.target.closest('[data-related]')
     if (link) follow(+link.dataset.related)
     if (e.target.closest('#back-to-call')) select(cursor, true)
@@ -309,7 +340,7 @@ function bindTimeline(events) {
   reset()
 }
 
-function showRecord(events, i) {
+function showRecord(events, i, canReturn = false) {
   const e = events[i]
   function jump(target, label) {
     return target == null
@@ -328,10 +359,11 @@ function showRecord(events, i) {
         ? 'Output is present. The log does not establish success.'
         : ''
   $('#record').innerHTML = `<div class="record-body">
+ ${canReturn ? '<button class="link" id="returnResults">' + icon('ArrowLeft') + ' Return to results</button><small>Showing the full timeline for this linked call.</small>' : ''}
  <div class="eyebrow">${esc(e.source)} · ${esc(e.time || 'time unknown')}</div>
  <h2>${esc(e.name)} · #${e.line}</h2><pre tabindex="0">${esc(e.label)}</pre>
  <h3 class="record-title ${statusTone(e.state)}">${status} · ${e.state}</h3>
  ${message ? '<p>' + message + '</p>' : ''}${e.resultLine ? '<pre tabindex="0">' + esc(e.excerpt || 'No output text recorded.') + '</pre>' : ''}
- <div class="row evidence-links">${jump(e.previousRepeat, 'Previous match')}${jump(e.nextRepeat, 'Next repeat')}${nextTest >= 0 ? jump(nextTest, 'Next test') : ''}<button class="link" id="back-to-call">Back to call</button></div>
+ <div class="row evidence-links">${jump(e.previousRepeat, 'Previous match')}${jump(e.nextRepeat, 'Next repeat')}${nextTest >= 0 ? jump(nextTest, 'Next test') : ''}<button class="link" id="back-to-call">Show #${e.line} in timeline</button></div>
  </div>`
 }

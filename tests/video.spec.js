@@ -136,3 +136,30 @@ test('missing outputs stay distinct from gaps and unsupported external frames st
   expect(json.extent).toBe('log')
   expect(json.synthetic).toBe(false)
 })
+test('360px shared timestamps, touch targets, gap context and player visibility', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 360, height: 740 })
+  await p.click('#browseFrames')
+  await expect(p.locator('.frameChoices button')).toHaveCount(9)
+  expect((await p.locator('.frameChoices button').first().boundingBox()).height).toBeGreaterThanOrEqual(
+    44,
+  )
+  await p.click('#close')
+  await p.click('.tick.coincident')
+  await expect(p.locator('.frameChoices button')).toHaveCount(2)
+  await p.click('[data-source-call="1"]')
+  await expect(p.locator('#received')).toContainText('Call 2')
+  await expect(p.locator('#received')).toContainText('Request record #3')
+  await expect(p.locator('#framePreview output')).toHaveText('2s')
+  await p.locator('.gapMarker').first().click()
+  await expect(p.locator('#timelineSelection')).toContainText('Unrequested · 3s–5s')
+  await expect(p.locator('#player')).toBeInViewport({ ratio: 0.95 })
+  await expect(p.locator('#framePreview')).toHaveCount(0)
+  await expect(p.locator('.calls [aria-pressed=true]')).toHaveCount(0)
+  await expect(p.locator('#sourceStamp')).not.toContainText('Offset')
+  await p.click('#backTimeline')
+  await p.locator('.calls button').first().click()
+  await expect(p.locator('#framePreview')).toBeVisible()
+  await expect(p.locator('#timelineSelection')).toBeEmpty()
+})

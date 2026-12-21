@@ -63,7 +63,9 @@ export function predict(profile, { ext, units }) {
       risks.push({
         i,
         row: limit + 1,
-        title: 'Rows ' + (limit + 1) + '–' + unit.rows + ' outside window',
+        title:
+          (unit.rows === limit + 1 ? 'Row ' + unit.rows : 'Rows ' + (limit + 1) + '–' + unit.rows) +
+          ' outside window',
       })
   })
   return { profile, reason, blocked, visual, limit, risks, source: sources[profile], checked }

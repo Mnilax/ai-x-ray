@@ -23,9 +23,6 @@ p,
 pre {
   margin: 0;
 }
-body {
-  min-width: 320px;
-}
 body.drag:after {
   content: 'Drop here to inspect locally';
   display: grid;

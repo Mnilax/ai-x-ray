@@ -7,29 +7,29 @@
 > node tools/build.js
 
 
-  dist\worker.js  660.3kb
-  dist\app.js      69.5kb
+  dist\worker.js  660.4kb
+  dist\app.js      76.1kb
 
-Done in 121ms
+Done in 255ms
 
 > ai-x-ray@1.2.0 test
 > node --test tests/*.test.js
 
-✔ agent results and repeat chains stay in their own source when IDs collide (2.0623ms)
-✔ missing or malformed tool payloads cannot establish a repeat (0.7051ms)
-✔ Claude 100 / 101 / 1000 / 1001, Responses and local are independent (2.867ms)
-✔ Office detection, profile and row boundaries (14.9445ms)
-✔ XLSX multi-sheet split, row 2001 and embedded image (64.3058ms)
-✔ UTF-8 BOM, semicolons, embedded CRLF, escaped quotes, safe cells, signed decimals and exact values (11.9146ms)
-✔ invalid input, broken XML, macro, ZIP expansion limit (273.1905ms)
-✔ client events are joined in request order, gaps do not imply frames or audio (0.957ms)
-✔ sample trace has 9 inline frames and two soundtracks (1.3142ms)
-✔ mixed agents, actual line numbers, anonymous allowlist (1.7385ms)
-✔ explicit status wins over document content, uncertain output stays uncertain (0.3902ms)
-✔ PDFium imports actual pages and keeps the chart (103.7192ms)
-✔ locked PDFs refused (20.7081ms)
-✔ a same-size edit fails content verification, range gaps and duplicate headers fail (6.5047ms)
-✔ summary discards filenames, paths, command content and free-form metrics (14.62ms)
+✔ agent results and repeat chains stay in their own source when IDs collide (2.4803ms)
+✔ missing or malformed tool payloads cannot establish a repeat (25.0589ms)
+✔ Claude 100 / 101 / 1000 / 1001, Responses and local are independent (3.2149ms)
+✔ Office detection, profile and row boundaries (16.0959ms)
+✔ XLSX multi-sheet split, row 2001 and embedded image (72.5389ms)
+✔ UTF-8 BOM, semicolons, embedded CRLF, escaped quotes, safe cells, signed decimals and exact values (10.2194ms)
+✔ invalid input, broken XML, macro, ZIP expansion limit (278.146ms)
+✔ client events are joined in request order, gaps do not imply frames or audio (0.9184ms)
+✔ sample trace has 9 inline frames and two soundtracks (1.1397ms)
+✔ mixed agents, actual line numbers, anonymous allowlist (1.9083ms)
+✔ explicit status wins over document content, uncertain output stays uncertain (0.4839ms)
+✔ PDFium imports actual pages and keeps the chart (125.8103ms)
+✔ locked PDFs refused (23.27ms)
+✔ a same-size edit fails content verification, range gaps and duplicate headers fail (8.8903ms)
+✔ summary discards filenames, paths, command content and free-form metrics (16.6179ms)
 ℹ tests 15
 ℹ suites 0
 ℹ pass 15
@@ -37,45 +37,53 @@ Done in 121ms
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 610.6437
+ℹ duration_ms 805.3345
 
 > ai-x-ray@1.2.0 e2e
 > playwright test
 
-[WebServer] (node:43528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:9364) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-Running 25 tests using 1 worker
+Running 33 tests using 1 worker
 
-(node:23704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:26552) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ok  1 tests\agents.spec.js:9:1 › audit combines source, operation, status, repeats, record lookup and excerpt search (1.3s)
-  ok  2 tests\agents.spec.js:46:1 › mobile keyboard, result order and exact repeat links on a long synthetic log (567ms)
-  ok  3 tests\app.spec.js:66:1 › keyboard, SL controllers, optical wipe, 100 / 101, real ZIP, re-open both PDF parts (2.4s)
-  ok  4 tests\app.spec.js:126:1 › actual PPTX / DOCX image export, chart data, preview PDF feedback (1.9s)
-  ok  5 tests\app.spec.js:152:1 › XLSX row jumping and complete downloaded CSV parts, reimport, UTF-8 data isolation (1.1s)
-  ok  6 tests\app.spec.js:184:1 › damaged files, locked document and oversized upload keep previous result (3.4s)
-  ok  7 tests\app.spec.js:198:1 › video frame seek, measured audio, missing results, log replacement and separate clip (2.6s)
-  ok  8 tests\app.spec.js:249:1 › agent timeline, line references, redacted download with arbitrary private strings (934ms)
-  ok  9 tests\app.spec.js:273:3 › no overflow and accessible modes at 1440 (1.9s)
-  ok 10 tests\app.spec.js:273:3 › no overflow and accessible modes at 390 (1.9s)
-  ok 11 tests\app.spec.js:273:3 › no overflow and accessible modes at 320 (1.7s)
-  ok 12 tests\app.spec.js:285:1 › chooser cancel, same name, local inspection, no residual file node (491ms)
-  ok 13 tests\app.spec.js:302:1 › actual video envelope, client failure, returned sample has distinct pixels (765ms)
-  ok 14 tests\app.spec.js:348:1 › static server refuses POST, CSP and cache headers present (391ms)
-  ok 15 tests\mvp.spec.js:54:1 › 720p first action, toggle without losing position, find, compare, browse and verify the whole PDF (2.5s)
-  ok 16 tests\mvp.spec.js:98:1 › CSV/XLSX header accounting, protected fields, query on another sheet and Office page checks (1.9s)
-  ok 17 tests\mvp.spec.js:125:1 › cancel recheck, replace a file, clear memory, no stale state or writeback (1.1s)
-  ok 18 tests\mvp.spec.js:142:1 › 320px actions, local map, pack recheck and return to the original (1.5s)
-  ok 19 tests\mvp.spec.js:163:1 › SL quick actions, shortcut and keyboard navigation (1.1s)
-  ok 20 tests\mvp.spec.js:180:1 › anonymous PNG contains only vetted labels and counts in all modes (10.6s)
-  ok 21 tests\mvp.spec.js:211:1 › batch compares profiles, isolates errors, redacts the report and restores the list (3.9s)
+  ok  1 tests\agents.spec.js:9:1 › audit combines source, operation, status, repeats, record lookup and excerpt search (1.6s)
+  ok  2 tests\agents.spec.js:46:1 › mobile keyboard, result order and exact repeat links on a long synthetic log (827ms)
+  ok  3 tests\app.spec.js:66:1 › keyboard, SL controllers, optical wipe, 100 / 101, real ZIP, re-open both PDF parts (4.3s)
+  ok  4 tests\app.spec.js:126:1 › actual PPTX / DOCX image export, chart data, preview PDF feedback (2.8s)
+  ok  5 tests\app.spec.js:152:1 › XLSX row jumping and complete downloaded CSV parts, reimport, UTF-8 data isolation (2.4s)
+  ok  6 tests\app.spec.js:184:1 › damaged files, locked document and oversized upload keep previous result (5.8s)
+  ok  7 tests\app.spec.js:198:1 › video frame seek, measured audio, missing results, log replacement and separate clip (2.8s)
+  ok  8 tests\app.spec.js:249:1 › agent timeline, line references, redacted download with arbitrary private strings (1.3s)
+  ok  9 tests\app.spec.js:273:3 › no overflow and accessible modes at 1440 (3.4s)
+  ok 10 tests\app.spec.js:273:3 › no overflow and accessible modes at 390 (3.0s)
+  ok 11 tests\app.spec.js:273:3 › no overflow and accessible modes at 320 (4.8s)
+  ok 12 tests\app.spec.js:285:1 › chooser cancel, same name, local inspection, no residual file node (2.5s)
+  ok 13 tests\app.spec.js:302:1 › actual video envelope, client failure, returned sample has distinct pixels (1.5s)
+  ok 14 tests\app.spec.js:348:1 › static server refuses POST, CSP and cache headers present (1.2s)
+  ok 15 tests\mvp.spec.js:54:1 › 720p first action, toggle without losing position, find, compare, browse and verify the whole PDF (4.4s)
+  ok 16 tests\mvp.spec.js:98:1 › CSV/XLSX header accounting, protected fields, query on another sheet and Office page checks (3.2s)
+  ok 17 tests\mvp.spec.js:125:1 › cancel recheck, replace a file, clear memory, no stale state or writeback (1.8s)
+  ok 18 tests\mvp.spec.js:142:1 › 320px actions, local map, pack recheck and return to the original (2.5s)
+  ok 19 tests\mvp.spec.js:163:1 › SL quick actions, shortcut and keyboard navigation (1.4s)
+  ok 20 tests\mvp.spec.js:180:1 › anonymous PNG contains only vetted labels and counts in all modes (10.2s)
+  ok 21 tests\mvp.spec.js:211:1 › batch compares profiles, isolates errors, redacts the report and restores the list (2.4s)
   ok 22 tests\mvp.spec.js:253:1 › motion respects reduced motion and starts on a real difference (2.4s)
-  ok 23 tests\video.spec.js:51:1 › video coverage counts overlapping requests once and seeks each uncovered span (1.2s)
-  ok 24 tests\video.spec.js:77:1 › keyboard and timeline ticks move the source to the selected logged frame (935ms)
-  ok 25 tests\video.spec.js:92:1 › missing outputs stay distinct from gaps and unsupported external frames stay offline (1.2s)
+  ok 23 tests\ux.spec.js:7:1 › mobile profile is above the viewer, with visible batch and early search submission (1.1s)
+  ok 24 tests\ux.spec.js:20:1 › keyboard paging retains focus, Previous crosses sheets to the final block (932ms)
+  ok 25 tests\ux.spec.js:38:1 › paired video drop keeps both local files and rejects ambiguous inputs (1.2s)
+  ok 26 tests\ux.spec.js:69:1 › quick actions expose further commands, reset results and close with one Escape (1.4s)
+  ok 27 tests\ux.spec.js:85:1 › a standalone log dropped in Files offers a workspace and opens the selected log (629ms)
+  ok 28 tests\ux.spec.js:101:1 › separate image and row risks on the same sheet stay distinct (850ms)
+  ok 29 tests\ux.spec.js:114:1 › 305px content width, pinned sheet navigation, hidden comparison and linked call return (1.9s)
+  ok 30 tests\video.spec.js:51:1 › video coverage counts overlapping requests once and seeks each uncovered span (1.1s)
+  ok 31 tests\video.spec.js:77:1 › keyboard and timeline ticks move the source to the selected logged frame (1.0s)
+  ok 32 tests\video.spec.js:92:1 › missing outputs stay distinct from gaps and unsupported external frames stay offline (1.3s)
+  ok 33 tests\video.spec.js:139:1 › 360px shared timestamps, touch targets, gap context and player visibility (935ms)
 
-  25 passed (51.9s)
+  33 passed (1.4m)
 matte-buttons-compare-toggle-v11 buttons-compare-toggle-v11 source-markers-present
 matte-zoom-slider zoom-slider source-markers-present
 matte-download download source-markers-present

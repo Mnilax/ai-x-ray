@@ -58,6 +58,7 @@ async function handle({ op, file, i, start, profile, selected, query, meta }) {
     const plan = {
       profile,
       sourceRisks: prediction.risks.length,
+      separateGraphics: sheet && doc.units.some((u) => u.regions.length > 0),
       parts: primary,
       totals: sheet ? doc.units.map((u) => u.rows) : [doc.units.length],
       kind: sheet ? 'rows' : ext === 'pdf' ? 'pages' : 'preview pages',

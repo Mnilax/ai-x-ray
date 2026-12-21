@@ -38,6 +38,11 @@ export function setupCommands(show, current) {
     else if (found === 1) $('#search-help').textContent = 'One match. Press Enter to open.'
   })
   input.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.isComposing) {
+      e.preventDefault()
+      popup.close()
+      return
+    }
     if (
       e.key === 'Enter' &&
       popup.open &&
@@ -47,6 +52,28 @@ export function setupCommands(show, current) {
     )
       exec($('#search-options').firstChild.textContent)
   })
+  const others = $('#cmdItems')
+  const syncOptions = () => {
+    others.replaceChildren()
+    const query = input.value.toLowerCase().trim()
+    const extra = Object.keys(actions)
+      .filter((v) => v.toLowerCase().includes(query))
+      .slice(4)
+    if (!extra.length) return
+    const heading = document.createElement('small')
+    heading.textContent = 'More actions'
+    others.append(heading)
+    for (const value of extra) {
+      const option = document.createElement('button')
+      option.textContent = value
+      option.onclick = () => exec(value)
+      others.append(option)
+    }
+  }
+  input.addEventListener('input', syncOptions)
+  field
+    .querySelector('.sl-field__clear')
+    .addEventListener('click', () => input.dispatchEvent(new Event('input', { bubbles: true })))
   $('#exitCommands').innerHTML = icon('X')
   $('#exitCommands').onclick = () => popup.close()
   $('#commands').innerHTML = icon('Search', 18) + '<kbd>Ctrl K</kbd>'
@@ -54,6 +81,8 @@ export function setupCommands(show, current) {
     ctrl.reset()
     popup.showModal()
     input.focus()
+    syncOptions()
+    popup.scrollTop = 0
   }
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('#modal').open) {

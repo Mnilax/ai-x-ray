@@ -1,7 +1,11 @@
 https://mnilax.github.io/ai-x-ray/ HTTP 200 159.0.8154.110
+Mobile profile, quick actions, immediate search and keyboard focus passed
 PDF 100 / 101, two verified parts and downloaded ZIP passed
 Batch, redacted JSON, CSV round trip and Office imports passed
+Sheet boundary, log routing and paired video drop passed
+360 px shared frame selection and gap state passed
 Video source, imported trace and 2.25 s seek passed
+Agent filter return and Quick actions at 305 px passed
 Agent report and 320 px layouts passed
-Browser requests only used GET for 23 known static paths. No request bodies, unexpected URLs, WebSockets or console errors.
+Browser requests only used GET for 24 known static paths. No request bodies, unexpected URLs, WebSockets or console errors.
 All 33 published assets matched local SHA-256.

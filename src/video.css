@@ -1,0 +1,278 @@
+#video .videoCard .tools .tag {
+  white-space: nowrap;
+}
+#traceReview {
+  padding: 18px 22px;
+  margin-bottom: 16px;
+  animation: trace-enter 0.2s ease-out;
+}
+#traceReview h2 {
+  font-size: 18px;
+}
+#traceReview .row {
+  justify-content: space-between;
+}
+#traceReview p {
+  font-size: 14px;
+}
+#traceChoices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 160px;
+  overflow: auto;
+  padding: 5px;
+  margin: 6px -5px -5px;
+}
+#traceChoices button,
+.videoFilters button {
+  min-height: 34px;
+  padding-inline: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  text-align: left;
+}
+#traceChoices [aria-pressed='true'] {
+  color: #2441de;
+  background: var(--tint);
+  border-color: #738aff;
+}
+#video .players {
+  grid-template-columns: 1.04fr 1fr;
+}
+#video .players section {
+  padding: 18px 22px;
+}
+#video .cap {
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 11px;
+}
+#video .meta {
+  font-size: 13px;
+  color: var(--muted);
+}
+#video .frameHeader {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  margin: 10px 0;
+}
+#video .returned {
+  margin: 0;
+  font-size: 14px;
+}
+#video .frameHeader button {
+  font-size: 13px;
+  min-height: 33px;
+  padding: 0 7px;
+}
+#frameIndex {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+#framePreview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16/7;
+  background: #12203d;
+  color: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#framePreview img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: trace-appear 0.15s ease-out;
+}
+#framePreview output {
+  position: absolute;
+  bottom: 8px;
+  right: 9px;
+  padding: 2px 7px;
+  background: #101a31de;
+  color: white;
+  border-radius: 5px;
+  font:
+    12px/1.6 Consolas,
+    monospace;
+}
+#video .frames {
+  position: relative;
+  display: flex;
+  gap: 7px;
+  max-height: none;
+  overflow: auto;
+  margin: 5px -5px;
+  padding: 5px;
+  scrollbar-width: thin;
+}
+#video .frames:empty {
+  display: none;
+}
+#video .frames button {
+  flex: 0 0 min(112px, calc((100% - 21px) / 4));
+  border-radius: 8px;
+  padding: 3px 3px 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+#video .frames button.picked {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 1px var(--blue);
+  color: #1d3cb3;
+}
+#video .frames img {
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: #132140;
+  margin-bottom: 3px;
+}
+#video #received p {
+  font-size: 13px;
+  margin: 6px 0;
+}
+#video #audio {
+  margin: 0;
+  display: block;
+  width: 100%;
+}
+#sourceStamp,
+#traceNote {
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#sourceStamp {
+  color: var(--muted);
+  margin-top: 10px;
+}
+#traceNote:not(:empty) {
+  margin-top: 10px;
+  padding: 9px 12px;
+  color: #8e4313;
+  background: #fff2e4;
+  border-radius: 8px;
+  animation: trace-enter 0.18s ease-out;
+}
+#video .row.videoFilters {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+#video .videoFilters strong {
+  margin-right: auto;
+}
+#video .videoFilters #missingCalls:not(:disabled),
+#video button.noResult:not([tabindex]) {
+  color: #993c19;
+  background: #fff1e9;
+  border-color: #ffc6a9;
+}
+#video .overlap,
+#repeatsCalls:not(:disabled) {
+  background: #fff4e2;
+  color: #874600;
+  border-color: #ffcf93;
+}
+#video .calls [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--blue);
+  border-color: var(--blue);
+}
+#video .calls,
+.traceFoot {
+  font-variant-numeric: tabular-nums;
+}
+#video .calls {
+  padding: 5px;
+  margin: -5px;
+}
+#video .traceFoot {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+#video .track button {
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+  box-shadow: none;
+}
+#video .track .gapMarker {
+  background: repeating-linear-gradient(120deg, #fbd7ae, #fbd7ae 4px, #ffedd7 4px, #ffedd7 7px);
+  opacity: 1;
+}
+#video .track .noResult {
+  background: repeating-linear-gradient(120deg, #bc4a23, #bc4a23 4px, #f6b391 4px, #f6b391 7px);
+}
+#video .track button:hover {
+  opacity: 1;
+  transform: scaleY(1.2);
+}
+#video .cursor i {
+  background: #15213b;
+  box-shadow: 0 0 0 1px #fff9;
+}
+#video .cursor i:before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  transform: translateX(-40%);
+  border-top: 6px solid #15213b;
+  border-inline: 5px solid transparent;
+}
+@keyframes trace-appear {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes trace-enter {
+  from {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (max-width: 930px) {
+  #video .players section {
+    padding: 15px;
+  }
+  #video .frames button {
+    flex-basis: calc((100% - 14px) / 3);
+  }
+}
+@media (max-width: 710px) {
+  #video .players {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #video .players section {
+    padding: 14px;
+  }
+  #traceReview {
+    padding: 12px;
+  }
+  #framePreview {
+    aspect-ratio: 16/9;
+  }
+  #video .videoFilters strong {
+    flex-basis: 100%;
+  }
+  #video .videoFilters button {
+    font-size: 12px;
+    padding: 0 8px;
+    flex: 1;
+  }
+}

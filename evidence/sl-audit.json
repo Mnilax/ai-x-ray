@@ -1,0 +1,130 @@
+[
+  {
+    "version": "1.3.1",
+    "commit": "f6e89ed76a2642cd0cb14c914ea5b80cb49ea87c",
+    "id": "matte-buttons-compare-toggle-v11",
+    "variant": "buttons-compare-toggle-v11",
+    "hashes": {
+      "index.html": "1a1ac90488a272ed7cab5e181cdb9aeac3103dbfb5efdabda371bb5c2eeb5846",
+      "buttons.css": "3906e2aedc66b5dfe5e225d5903c491caac4e262fd7d6650edcb0be24148b077",
+      "buttons.js": "e86b5fd6f4cc54d75db87c770a933f3d5d1caeba01172196ed0076d6696634e6",
+      "instrument-sans-variable.woff2": "aa72922aafcc0dc18f36ec1d805b0212057dabe8b9d5b8b57f67035aea1b826d",
+      "OFL.txt": "bc29b497c4e8316b2d248322a9cea670c2f0afc24ae0eb7bbaa54e02e00eebab"
+    },
+    "dom": "b0d6c76c32c82f6db510b7a98b82fa91ac0854ef9900e189a22eed0f587ccfe6",
+    "audit": {
+      "variant": "buttons-compare-toggle-v11",
+      "status": "source-markers-present",
+      "missingClasses": [],
+      "expectedIcons": 2,
+      "missingIcons": [],
+      "visualVerification": "required",
+      "limitations": "Heuristic comparison of sl-* class names and SVG geometry in serialized HTML only. Does not execute scripts, load styles, validate behavior, detect hidden copies, or certify pixel fidelity. Renamed classes and equivalent path syntax require manual review; runtime-created icons may require additional state snapshots.",
+      "integration": {
+        "source": "Integrate the exported HTML, CSS and controller together. Do not redraw a component from its name or screenshot.",
+        "provenance": "A valid SL UI integration names the CLI-returned component ID and variant, reads the real source with SHA-256 receipts, and passes the source audit. A similar reconstruction is not a library integration.",
+        "icons": "Preserve the source inline SVG geometry, viewBox and animation hooks. Never substitute Unicode glyphs, emoji or a different icon set.",
+        "styles": "Retain scoped classes and required wrappers. Adapt host tokens locally; do not copy preview body styles. Assign a single visible focus treatment to each compound control.",
+        "audit": "Run audit <variant> <rendered-html-file> on the serialized component subtree after integration. needs-review is a blocking failure and the CLI exits nonzero.",
+        "verification": "Source markers are not visual proof. Compare the export and host app at desktop and narrow widths, including focus, typing, disabled, repeated activation and reduced motion.",
+        "guide": "scripts/integration-guide.md"
+      }
+    }
+  },
+  {
+    "version": "1.3.1",
+    "commit": "f6e89ed76a2642cd0cb14c914ea5b80cb49ea87c",
+    "id": "matte-zoom-slider",
+    "variant": "zoom-slider",
+    "hashes": {
+      "index.html": "db33450e078a5293c1db749d61a0074e1eac0021312c7deeff0bcb77fb03726e",
+      "buttons.css": "c55b622fadc74c4574af27a75f7a769cb49e4812dd93389543171d885ad757b3",
+      "buttons.js": "673cc75d0d8aa002576ddceccbba53117f8431224a6ea22e5c01b83524729b6f",
+      "instrument-sans-variable.woff2": "aa72922aafcc0dc18f36ec1d805b0212057dabe8b9d5b8b57f67035aea1b826d",
+      "OFL.txt": "bc29b497c4e8316b2d248322a9cea670c2f0afc24ae0eb7bbaa54e02e00eebab"
+    },
+    "dom": "fdfd3c105cfc6cb5f2b021d5dd8e9a23f315b000159ca08e4e78c2dabe2c8d79",
+    "audit": {
+      "variant": "zoom-slider",
+      "status": "source-markers-present",
+      "missingClasses": [],
+      "expectedIcons": 0,
+      "missingIcons": [],
+      "visualVerification": "required",
+      "limitations": "Heuristic comparison of sl-* class names and SVG geometry in serialized HTML only. Does not execute scripts, load styles, validate behavior, detect hidden copies, or certify pixel fidelity. Renamed classes and equivalent path syntax require manual review; runtime-created icons may require additional state snapshots.",
+      "integration": {
+        "source": "Integrate the exported HTML, CSS and controller together. Do not redraw a component from its name or screenshot.",
+        "provenance": "A valid SL UI integration names the CLI-returned component ID and variant, reads the real source with SHA-256 receipts, and passes the source audit. A similar reconstruction is not a library integration.",
+        "icons": "Preserve the source inline SVG geometry, viewBox and animation hooks. Never substitute Unicode glyphs, emoji or a different icon set.",
+        "styles": "Retain scoped classes and required wrappers. Adapt host tokens locally; do not copy preview body styles. Assign a single visible focus treatment to each compound control.",
+        "audit": "Run audit <variant> <rendered-html-file> on the serialized component subtree after integration. needs-review is a blocking failure and the CLI exits nonzero.",
+        "verification": "Source markers are not visual proof. Compare the export and host app at desktop and narrow widths, including focus, typing, disabled, repeated activation and reduced motion.",
+        "guide": "scripts/integration-guide.md"
+      }
+    }
+  },
+  {
+    "version": "1.3.1",
+    "commit": "f6e89ed76a2642cd0cb14c914ea5b80cb49ea87c",
+    "id": "matte-download",
+    "variant": "download",
+    "hashes": {
+      "index.html": "3b831b4f59e1f6e446b16ad65b14d86bb2e356d39199f5a7ad43414f1b349691",
+      "buttons.css": "b88c977de067d5c3d268c045301f0ed22787b06a3495b974ae588ecac183a2fa",
+      "buttons.js": "6d7b3c59b4f6164739660f354961a682618c829a8d82c43cdc678a42f6876cc1",
+      "instrument-sans-variable.woff2": "aa72922aafcc0dc18f36ec1d805b0212057dabe8b9d5b8b57f67035aea1b826d",
+      "OFL.txt": "bc29b497c4e8316b2d248322a9cea670c2f0afc24ae0eb7bbaa54e02e00eebab"
+    },
+    "dom": "91972de36947f24db9b39b0cace7e8cb7014aee75cdffb05d8afb72f985370c8",
+    "audit": {
+      "variant": "download",
+      "status": "source-markers-present",
+      "missingClasses": [],
+      "expectedIcons": 1,
+      "missingIcons": [],
+      "visualVerification": "required",
+      "limitations": "Heuristic comparison of sl-* class names and SVG geometry in serialized HTML only. Does not execute scripts, load styles, validate behavior, detect hidden copies, or certify pixel fidelity. Renamed classes and equivalent path syntax require manual review; runtime-created icons may require additional state snapshots.",
+      "integration": {
+        "source": "Integrate the exported HTML, CSS and controller together. Do not redraw a component from its name or screenshot.",
+        "provenance": "A valid SL UI integration names the CLI-returned component ID and variant, reads the real source with SHA-256 receipts, and passes the source audit. A similar reconstruction is not a library integration.",
+        "icons": "Preserve the source inline SVG geometry, viewBox and animation hooks. Never substitute Unicode glyphs, emoji or a different icon set.",
+        "styles": "Retain scoped classes and required wrappers. Adapt host tokens locally; do not copy preview body styles. Assign a single visible focus treatment to each compound control.",
+        "audit": "Run audit <variant> <rendered-html-file> on the serialized component subtree after integration. needs-review is a blocking failure and the CLI exits nonzero.",
+        "verification": "Source markers are not visual proof. Compare the export and host app at desktop and narrow widths, including focus, typing, disabled, repeated activation and reduced motion.",
+        "guide": "scripts/integration-guide.md"
+      }
+    }
+  },
+  {
+    "version": "1.3.1",
+    "commit": "f6e89ed76a2642cd0cb14c914ea5b80cb49ea87c",
+    "id": "matte-search-input",
+    "variant": "search-input",
+    "hashes": {
+      "index.html": "5e854bc0ca62b688f4c4e43252d99805e509d1ffc2a9ac009305fff72027ddff",
+      "buttons.css": "1cad2e7b8f889c8e18a083c33cceb19f863c97a6456a099a301c7c9a1e5946b1",
+      "buttons.js": "f3e84991b56f221d4efdb67e8a2444a000d9225877ea32fb0052a451022e88a6",
+      "instrument-sans-variable.woff2": "aa72922aafcc0dc18f36ec1d805b0212057dabe8b9d5b8b57f67035aea1b826d",
+      "OFL.txt": "bc29b497c4e8316b2d248322a9cea670c2f0afc24ae0eb7bbaa54e02e00eebab"
+    },
+    "dom": "78c0f4d7c664adac8e80231c992df23a16de00ec083e6f57e6f11751935ef22f",
+    "audit": {
+      "variant": "search-input",
+      "status": "source-markers-present",
+      "missingClasses": [],
+      "expectedIcons": 2,
+      "missingIcons": [],
+      "visualVerification": "required",
+      "limitations": "Heuristic comparison of sl-* class names and SVG geometry in serialized HTML only. Does not execute scripts, load styles, validate behavior, detect hidden copies, or certify pixel fidelity. Renamed classes and equivalent path syntax require manual review; runtime-created icons may require additional state snapshots.",
+      "integration": {
+        "source": "Integrate the exported HTML, CSS and controller together. Do not redraw a component from its name or screenshot.",
+        "provenance": "A valid SL UI integration names the CLI-returned component ID and variant, reads the real source with SHA-256 receipts, and passes the source audit. A similar reconstruction is not a library integration.",
+        "icons": "Preserve the source inline SVG geometry, viewBox and animation hooks. Never substitute Unicode glyphs, emoji or a different icon set.",
+        "styles": "Retain scoped classes and required wrappers. Adapt host tokens locally; do not copy preview body styles. Assign a single visible focus treatment to each compound control.",
+        "audit": "Run audit <variant> <rendered-html-file> on the serialized component subtree after integration. needs-review is a blocking failure and the CLI exits nonzero.",
+        "verification": "Source markers are not visual proof. Compare the export and host app at desktop and narrow widths, including focus, typing, disabled, repeated activation and reduced motion.",
+        "guide": "scripts/integration-guide.md"
+      }
+    }
+  }
+]

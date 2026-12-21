@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI X-Ray · Local inspector</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/sl/buttons-compare-toggle-v11/buttons.css" />
+    <link rel="stylesheet" href="/sl/zoom-slider/buttons.css" />
+    <link rel="stylesheet" href="/sl/download/buttons.css" />
+    <link rel="stylesheet" href="/sl/search-input/buttons.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script defer src="/sl/search-input/buttons.js"></script>
+    <script defer src="/sl/buttons-compare-toggle-v11/buttons.js"></script>
+    <script defer src="/sl/zoom-slider/buttons.js"></script>
+    <script defer src="/sl/download/buttons.js"></script>
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand"><img src="/mark.svg" alt="" width="34" />AI X-Ray</div>
+        <nav aria-label="Inspect">
+          <button data-mode="files">Files</button><button data-mode="video">Video</button
+          ><button data-mode="agents">Agents</button>
+        </nav>
+        <div class="row private">
+          <span id="shield">Local only</span
+          ><button
+            class="bare"
+            id="commands"
+            aria-label="Ctrl K · Quick actions"
+            aria-keyshortcuts="Control+k Meta+k"
+            title="Quick actions (Ctrl K)"
+          ></button
+          ><button class="bare" id="clear" aria-label="Clear session" title="Clear session"></button
+          ><button class="bare" id="help" aria-label="About AI X-Ray"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="heading">
+        <div>
+          <h1></h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="actionBar">
+          <button id="card" title="Export anonymous PNG" aria-label="Export card as anonymous PNG">
+            <span>Export card</span>
+          </button>
+          <div class="row actions" id="actions"></div>
+        </div>
+      </div>
+      <div role="alert" id="error" hidden></div>
+      <section id="files">
+        <div id="fileMetrics"></div>
+        <div id="rechecked" hidden></div>
+        <div class="layout">
+          <article class="card viewer">
+            <div class="tools row">
+              <div class="row file" id="filename"></div>
+              <div class="row viewTools">
+                <div id="twinHost"></div>
+                <button
+                  id="find"
+                  class="bare"
+                  title="Find in document"
+                  aria-label="Find in document"
+                ></button>
+                <!--zoom-slider--><!--buttons-compare-toggle-v11--><button
+                  id="expand"
+                  class="bare"
+                  aria-label="Expand viewer"
+                ></button>
+              </div>
+            </div>
+            <div
+              id="stage"
+              tabindex="0"
+              aria-label="Comparison. Use left and right arrows to change pages."
+            ></div>
+            <div class="pager row" id="pager"></div>
+          </article>
+          <aside class="card" id="inspector">
+            <div class="profile">
+              <div class="row">
+                <label for="profile">Processing profile</label
+                ><button id="compareProfiles" class="link">Compare</button>
+              </div>
+              <select id="profile">
+                <option value="claude">Claude · Chat upload</option>
+                <option value="openai">OpenAI · Responses API</option>
+                <option value="local">Local inspection only</option>
+              </select>
+            </div>
+            <div id="verdict"></div>
+          </aside>
+        </div>
+        <div id="foot"></div>
+      </section>
+      <section id="video" hidden></section>
+      <section id="agents" hidden></section>
+      <footer>
+        AI X-Ray <span>1.2</span><span>Processed in this tab</span
+        ><a href="/NOTICES.txt" target="_blank" rel="noreferrer">Licenses</a>
+      </footer>
+    </main>
+    <dialog id="launcher" aria-label="Quick actions">
+      <div class="row">
+        <h2>Quick actions</h2>
+        <button class="bare" id="exitCommands" aria-label="Close quick actions"></button>
+      </div>
+      <!--search-input-->
+      <div id="cmdItems"></div>
+    </dialog>
+    <dialog id="modal" aria-labelledby="modalTitle">
+      <div class="row">
+        <h2 id="modalTitle"></h2>
+        <button class="bare" id="close" aria-label="Close dialog"></button>
+      </div>
+      <div id="body"></div>
+      <div id="download"><!--download--></div>
+    </dialog>
+    <div id="busy" hidden role="status">
+      <i class="spinner" aria-hidden="true"></i><span id="busyLabel">Reading locally…</span>
+      <button id="cancel">Cancel</button>
+    </div>
+    <div id="live" class="sr" role="status"></div>
+  </body>
+</html>

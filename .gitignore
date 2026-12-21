@@ -1,0 +1,10 @@
+node_modules/
+.cache/
+dist/
+test-results/
+playwright-report/
+release/*
+!release/ai-x-ray-1.0.0.zip
+!release/ai-x-ray-1.1.0.zip
+!release/ai-x-ray-1.2.0.zip
+*.log

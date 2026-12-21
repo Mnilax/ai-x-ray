@@ -1,0 +1,17 @@
+{"type":"response_item","timestamp":"2026-04-04T09:00:02Z","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"rg total src\"}","call_id":"c1"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"c1","output":"Process exited with code 0\nOutput:\nsrc/cart.ts:3: const total = 0"}}
+{"type":"response_item","timestamp":"2026-04-04T09:00:06Z","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"cat src/cart.ts\"}","call_id":"c2"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"c2","output":"Process exited with code 0\nOutput:\nconst total = 0"}}
+{"type":"response_item","timestamp":"2026-04-04T09:00:10Z","payload":{"type":"custom_tool_call","name":"apply_patch","input":"*** Begin Patch\n*** Update File: src/cart.ts\n@@\n-const total = 0\n+const total = sum(items)\n*** End Patch","call_id":"c3"}}
+{"type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"c3","output":"Success. Updated the following files:\nM src/cart.ts"}}
+{"type":"response_item","timestamp":"2026-04-04T09:00:20Z","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"npm test\"}","call_id":"c4"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"c4","output":"Process exited with code 1\nOutput:\nCart test failed"}}
+{"type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":2800,"output_tokens":640,"cached_input_tokens":512}}}}
+{"type":"assistant","timestamp":"2026-04-04T09:00:30Z","message":{"id":"m1","content":[{"type":"tool_use","id":"a1","name":"Read","input":{"file_path":"src/cart.ts"}}],"usage":{"input_tokens":876,"output_tokens":59}}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a1","content":"const total = sum(items)"}]}}
+{"type":"assistant","timestamp":"2026-04-04T09:00:37Z","message":{"id":"m2","content":[{"type":"tool_use","id":"a2","name":"Edit","input":{"file_path":"src/cart.ts"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a2","content":"File updated"}]}}
+{"type":"assistant","timestamp":"2026-04-04T09:00:46Z","message":{"id":"m3","content":[{"type":"tool_use","id":"a3","name":"Bash","input":{"command":"npm test"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a3","content":"4 tests passed"}]}}
+{"type":"assistant","timestamp":"2026-04-04T09:00:53Z","message":{"id":"m4","content":[{"type":"tool_use","id":"a4","name":"Bash","input":{"command":"npm test"}}]}}
+{"type":"assistant","message":{"content":[{"type":"text","text":"Synthetic record outside tool coverage."}]}}

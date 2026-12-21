@@ -186,7 +186,7 @@ function refresh() {
   const { units, ext } = doc
   const type = ext === 'pdf' ? 'pages' : ext === 'pptx' ? 'slides' : sheet() ? 'sheets' : 'sections'
   $('#filename').innerHTML =
-    `<span class="docicon ${ext}">${icon(sheet() ? 'FileSpreadsheet' : 'FileText', 22)}</span><div class="truncate"><strong title="${esc(source.name)}">${esc(source.name)}</strong><small>${units.length} ${units.length === 1 ? type.slice(0, -1) : type} · ${(source.size / 1024).toFixed(0)} KB</small></div>${demo ? '<a class="tag" href="/samples/' + esc(source.name) + '" download title="Save sample file">Sample ' + icon('Download', 13) + '</a>' : ''}`
+    `<span class="docicon ${ext}">${icon(sheet() ? 'FileSpreadsheet' : 'FileText', 22)}</span><div class="truncate"><strong title="${esc(source.name)}">${esc(source.name)}</strong><small>${units.length} ${units.length === 1 ? type.slice(0, -1) : type} · ${(source.size / 1024).toFixed(0)} KB</small></div>${demo ? '<a class="tag" href="./samples/' + esc(source.name) + '" download title="Save sample file">Sample ' + icon('Download', 13) + '</a>' : ''}`
   display()
   pager()
   inspector()

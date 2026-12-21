@@ -3,23 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; media-src blob: data: 'self'; img-src 'self' data: blob:; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <meta
+      name="description"
+      content="Inspect and repair documents, replay video_read events and review agent logs in your browser. Files stay on your device."
+    />
     <title>AI X-Ray · Local inspector</title>
-    <link rel="icon" href="/mark.svg" />
-    <link rel="stylesheet" href="/sl/buttons-compare-toggle-v11/buttons.css" />
-    <link rel="stylesheet" href="/sl/zoom-slider/buttons.css" />
-    <link rel="stylesheet" href="/sl/download/buttons.css" />
-    <link rel="stylesheet" href="/sl/search-input/buttons.css" />
-    <link rel="stylesheet" href="/styles.css" />
-    <script defer src="/sl/search-input/buttons.js"></script>
-    <script defer src="/sl/buttons-compare-toggle-v11/buttons.js"></script>
-    <script defer src="/sl/zoom-slider/buttons.js"></script>
-    <script defer src="/sl/download/buttons.js"></script>
-    <script type="module" src="/app.js"></script>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./sl/buttons-compare-toggle-v11/buttons.css" />
+    <link rel="stylesheet" href="./sl/zoom-slider/buttons.css" />
+    <link rel="stylesheet" href="./sl/download/buttons.css" />
+    <link rel="stylesheet" href="./sl/search-input/buttons.css" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./sl/search-input/buttons.js"></script>
+    <script defer src="./sl/buttons-compare-toggle-v11/buttons.js"></script>
+    <script defer src="./sl/zoom-slider/buttons.js"></script>
+    <script defer src="./sl/download/buttons.js"></script>
+    <script type="module" src="./app.js"></script>
   </head>
   <body>
     <header>
       <div class="wrap bar">
-        <div class="brand"><img src="/mark.svg" alt="" width="34" />AI X-Ray</div>
+        <div class="brand"><img src="./mark.svg" alt="" width="34" />AI X-Ray</div>
         <nav aria-label="Inspect">
           <button data-mode="files">Files</button><button data-mode="video">Video</button
           ><button data-mode="agents">Agents</button>
@@ -102,7 +111,7 @@
       <section id="agents" hidden></section>
       <footer>
         AI X-Ray <span>1.2</span><span>Processed in this tab</span
-        ><a href="/NOTICES.txt" target="_blank" rel="noreferrer">Licenses</a>
+        ><a href="./NOTICES.txt" target="_blank" rel="noreferrer">Licenses</a>
       </footer>
     </main>
     <dialog id="launcher" aria-label="Quick actions">

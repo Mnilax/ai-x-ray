@@ -14,8 +14,7 @@ for (const path of [...entries, 'tools/server.js', 'README.md', 'SOURCES.md', 's
     path === 'README.md'
       ? Buffer.from(
           fs
-            .readFileSync(path, 'utf8')
-            .replace(/^!\[AI X-Ray.*$/m, '')
+            .readFileSync('GUIDE.md', 'utf8')
             .replaceAll('(public/samples/', '(dist/samples/')
             .replace('[evidence](evidence/)', 'the evidence folder'),
         )

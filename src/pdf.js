@@ -2,7 +2,7 @@ import { init } from '@embedpdf/pdfium'
 import { digest } from './verify.js'
 import { ranges } from './rules.js'
 export async function openPDF(bytes, wasmBinary) {
-  const p = await init({ wasmBinary: wasmBinary || (await (await fetch('/pdfium.wasm')).arrayBuffer()) })
+  const p = await init({ wasmBinary: wasmBinary || (await (await fetch('./pdfium.wasm')).arrayBuffer()) })
   p.PDFiumExt_Init()
   const m = p.pdfium,
     ptr = m._malloc(bytes.length)

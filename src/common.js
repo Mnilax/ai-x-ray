@@ -159,7 +159,7 @@ export function input(accept, callback, multiple = false) {
   el.click()
 }
 export async function sample(name) {
-  const r = await fetch('/samples/' + name)
+  const r = await fetch('./samples/' + name)
   if (!r.ok) throw Error('Sample unavailable.')
   return new File([await r.blob()], name)
 }
@@ -170,7 +170,7 @@ export function error(e) {
     : ''
 }
 export function client() {
-  const worker = new Worker('/worker.js', { type: 'module' })
+  const worker = new Worker('./worker.js', { type: 'module' })
   let id = 0,
     dead = false
   const pending = new Map()

@@ -46,7 +46,7 @@ $('#help').onclick = () =>
 <h3>Files</h3><p>PDF, PPTX, DOCX, XLSX and UTF-8 CSV up to 32 MiB. Local previews show detected objects. A forecast applies documented rules to those objects. It cannot confirm what any model saw. Compare profiles, find text and browse flagged locations. After creating a fix pack, select Recheck all to verify the generated PDF or CSV parts.</p>
 <h3>Video</h3><p>Open a video and client JSON or JSONL with video_read_call and video_read_call_output records. Frames use logged inline images only. No calls are made to providers.</p>
 <h3>Agents</h3><p>Import exported JSONL. Record numbers point to lines or array positions. Counts describe logged calls only. Unknown activity stays unclassified.</p>
-<p>Built with SL UI Library 1.3.1 · <a href="/sl/LICENSE" target="_blank" rel="noreferrer">MIT</a> · <a href="/sl/download/OFL.txt" target="_blank" rel="noreferrer">Instrument Sans</a></p>`,
+<p>Built with SL UI Library 1.3.1 · <a href="./sl/LICENSE" target="_blank" rel="noreferrer">MIT</a> · <a href="./sl/download/OFL.txt" target="_blank" rel="noreferrer">Instrument Sans</a></p>`,
   )
 $('#close').innerHTML = icon('X')
 $('#close').onclick = () => $('#modal').close()
